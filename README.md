@@ -1,55 +1,50 @@
 # Job Shop Analytics 🏭
 
-I built this tool to visualize and solve the **Job Shop Scheduling Problem (JSP)**. It helps you compare two different approaches side-by-side: an exact solver (Google OR-Tools) vs. a custom Genetic Algorithm.
+**[Try the live demo](https://jsp-eta.vercel.app)**
 
-It's great for seeing how "perfect" solutions differ from "fast" heuristic ones, especially on larger datasets.
+A small web app for the **Job Shop Scheduling Problem**: every job is a sequence of operations, every operation needs one machine, and the goal is to finish everything as early as possible. The app solves an instance with an exact solver (Google OR-Tools CP-SAT) and with a genetic algorithm written from scratch, then shows both schedules on interactive Gantt charts.
 
-## What it does
+## Exact against heuristic
 
-- **Dual Solving**: Runs a Constraint Programming model and a Genetic Algorithm at the same time.
-- **Visuals**: Plots the production schedule on an interactive Gantt chart.
-- **Benchmarks**: Comes with the classic FT06 instance and a generator for massive 20×20 problems.
+Two classic instances by Fisher and Thompson, solved on the live demo:
 
-## Quick Start
+| Instance | Known optimum | CP-SAT | Genetic algorithm |
+|---|---:|---:|---:|
+| FT06 (6 jobs × 6 machines) | 55 | **55**, proven optimal in 0.1 s | 58 in 0.2 s |
+| FT10 (10 × 10) | 930 | **930**, found within the 15 s limit, proof not finished | 1,116 in 2.1 s |
 
-### Option 1: Run Locally
+The genetic algorithm answers fast and needs no solver, but on these two instances it stays 5% and 20% above the optimum.
 
-You'll need Python 3.10+.
+## How it works
 
-**Install dependencies:**
+- **CP-SAT**: one interval per operation, no overlap on a machine, operations of a job in order, minimal makespan. It stops after 15 seconds and reports whether the schedule is proven optimal.
+- **Genetic algorithm**: a chromosome is a list of job numbers, so every child is a valid schedule. Tournament selection, POX crossover, swap mutation, 10% elitism, and an early stop when nothing improves. The seed is fixed, so runs are repeatable.
+- **Page**: type an instance as `machine,duration` pairs (one line per job), load FT06, or generate a random 20 × 20 one.
+
+## Run it
+
+**Locally** (Python 3.10+):
+
 ```bash
 pip install -r requirements.txt
-```
-
-**Run the app:**
-```bash
 python app.py
 ```
 
-Open [http://127.0.0.1:5000](http://127.0.0.1:5000) in your browser.
+Then open http://127.0.0.1:5000.
 
-### Option 2: Docker (Recommended)
+**With Docker:**
 
-If you want to deploy this (e.g., to Koyeb or Render), or just keep your machine clean:
-
-**Build:**
 ```bash
 docker build -t jsp-solver .
-```
-
-**Run:**
-```bash
 docker run -p 8000:8000 jsp-solver
 ```
 
-Open [http://localhost:8000](http://localhost:8000).
+Then open http://localhost:8000.
 
-## Tech Stack
+## Tech stack
 
-- **Backend**: Flask & Google OR-Tools
-- **Frontend**: Tailwind CSS & Plotly.js
-- **Deployment**: Docker & Gunicorn
+Flask · Google OR-Tools · Tailwind CSS · Plotly.js · Docker and Gunicorn
 
----
+## License
 
-Enjoy breaking the scheduler! 🚀
+MIT
